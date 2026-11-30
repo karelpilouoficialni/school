@@ -1,0 +1,74 @@
+/* Vzhled stránky */
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #243247;
+    margin: 20px;
+}
+
+main {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 24px;
+    background: white;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+/* Formulář */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+input, button {
+    padding: 10px;
+    border: 1px solid #b5c2d2;
+    border-radius: 5px;
+    font: inherit;
+}
+
+button {
+    background: #2459b8;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.smazat {
+    background: #b52c32;
+}
+
+/* Tabulka */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #dce3eb;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #eef2f7;
+}
+
+td button {
+    margin: 3px;
+}
+
+/* Tlačítka pro přenos dat */
+.prenos-dat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+.prenos-dat input[hidden] {
+    display: none;
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence produktů</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <main>
+        <h1>Evidence produktů</h1>
+
+        <!-- Formulář pro přidání produktu -->
+        <form onsubmit="pridat(event)">
+            <label for="nazev">Název produktu</label>
+            <input id="nazev" type="text" required>
+
+            <label for="cena">Cena (Kč)</label>
+            <input id="cena" type="number" min="0" step="0.01" required>
+
+            <button type="submit">Přidat produkt</button>
+        </form>
+
+        <!-- Export a import produktů -->
+        <div class="prenos-dat">
+            <button type="button" onclick="exportovat()">Export dat</button>
+            <button type="button" onclick="document.getElementById('soubor').click()">Import dat</button>
+            <input id="soubor" type="file" accept=".json,application/json" onchange="importovat(event)" hidden>
+        </div>
+
+        <!-- Tabulka, do které JavaScript doplní data -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Název</th>
+                    <th>Cena</th>
+                    <th>Akce</th>
+                </tr>
+            </thead>
+            <tbody id="tabulka"></tbody>
+        </table>
+    </main>
+</body>
+</html>
