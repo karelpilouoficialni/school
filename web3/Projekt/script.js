@@ -1,10 +1,10 @@
-// Pole pro všechny transakce
+// pole pro vsechny transakce
 let transakce = [];
 
-// ID záznamu, který zrovna upravujeme. null znamená nový záznam.
+// id zaznamu, ktery zrovna upravujeme. null znamena novy zaznam.
 let upravovaneId = null;
 
-// Získáme formulář a vstupní pole
+// ziskame formular a vstupni pole
 const formular = document.getElementById("formularTransakce");
 const datumInput = document.getElementById("datum");
 const typInput = document.getElementById("typ");
@@ -12,7 +12,7 @@ const kategorieInput = document.getElementById("kategorie");
 const popisInput = document.getElementById("popis");
 const castkaInput = document.getElementById("castka");
 
-// Místa v HTML, kam vkládáme výsledky
+// mista v html, kam vkladame vysledky
 const tabulka = document.getElementById("tabulka");
 const tabulkaTelo = document.getElementById("tabulkaTela");
 const prazdnyStav = document.getElementById("prazdnyStav");
@@ -24,10 +24,10 @@ const zprava = document.getElementById("zprava");
 const tlacitkoOdeslat = document.getElementById("tlacitkoOdeslat");
 const tlacitkoZrusit = document.getElementById("tlacitkoZrusit");
 
-// Klíč pro localStorage
+// klic pro localstorage
 const KLIC = "ucetnictvi_transakce";
 
-// Uloží data do localStorage
+// ulozi data do localstorage
 function ulozData() {
     try {
         localStorage.setItem(KLIC, JSON.stringify(transakce));
@@ -36,7 +36,7 @@ function ulozData() {
     }
 }
 
-// Převede částku na kladné číslo, 0 znamená neplatnou hodnotu
+// prevede castku na kladne cislo, 0 znamena neplatnou hodnotu
 function upravCastku(hodnota) {
     const text = String(hodnota).replace(",", ".");
     const castka = parseFloat(text);
@@ -46,7 +46,7 @@ function upravCastku(hodnota) {
     return Math.abs(castka);
 }
 
-// Načte data z localStorage
+// nacte data z localstorage
 function nactiData() {
     try {
         const ulozenaData = localStorage.getItem(KLIC);
@@ -71,7 +71,7 @@ function nactiData() {
     }
 }
 
-// Zobrazí hlášku, chybu obarví červeně
+// zobrazi hlasku, chybu obarvi cervene
 function zobrazZpravu(text, jeChyba) {
     zprava.textContent = text;
     if (jeChyba) {
@@ -81,7 +81,7 @@ function zobrazZpravu(text, jeChyba) {
     }
 }
 
-// Najde záznam podle ID, když nenajde, vrátí null
+// najde zaznam podle id, kdyz nenajde, vrati null
 function najdiTransakci(id) {
     for (let i = 0; i < transakce.length; i++) {
         if (transakce[i].id === id) {
@@ -91,7 +91,7 @@ function najdiTransakci(id) {
     return null;
 }
 
-// Vyplní formulář hodnotami záznamu
+// vyplni formular hodnotami zaznamu
 function naplFormular(polozka) {
     datumInput.value = polozka.datum;
     typInput.value = polozka.typ;
@@ -100,7 +100,7 @@ function naplFormular(polozka) {
     castkaInput.value = polozka.castka;
 }
 
-// Přepne formulář do režimu úpravy
+// prepne formular do rezimu upravy
 function zacniUpravu(id) {
     const polozka = najdiTransakci(id);
     if (polozka === null) {
@@ -114,7 +114,7 @@ function zacniUpravu(id) {
     zobrazZpravu("Upravuješ záznam. Ulož změny nebo úpravu zruš.");
 }
 
-// Vrátí formulář do režimu přidávání
+// vrati formular do rezimu pridavani
 function ukonciUpravu() {
     upravovaneId = null;
     formular.reset();
@@ -122,7 +122,7 @@ function ukonciUpravu() {
     tlacitkoZrusit.hidden = true;
 }
 
-// Smaže záznam, jen když to uživatel potvrdí
+// smaze zaznam, jen kdyz to uzivatel potvrdi
 function smazatTransakci(id) {
     const potvrzeni = confirm("Opravdu chceš smazat tento záznam?");
     if (!potvrzeni) {
@@ -141,7 +141,7 @@ function smazatTransakci(id) {
     zobrazZpravu("Záznam byl smazán.");
 }
 
-// Převede datum z YYYY-MM-DD na D. M. YYYY
+// prevede datum z yyyy-mm-dd na d. m. yyyy
 function formatujDatum(datum) {
     if (!datum || typeof datum !== "string" || datum.length < 10) {
         return "–";
@@ -155,7 +155,7 @@ function formatujDatum(datum) {
     return den + ". " + mesic + ". " + rok;
 }
 
-// Spočítá příjmy, výdaje a bilanci
+// spocita prijmy, vydaje a bilanci
 function aktualizujSouhrn() {
     let prijmy = 0;
     let vydaje = 0;
@@ -176,7 +176,7 @@ function aktualizujSouhrn() {
     souhrnBilance.textContent = (prijmy - vydaje) + " Kč";
 }
 
-// Vykreslí všechny záznamy do tabulky
+// vykresli vsechny zaznamy do tabulky
 function vykresliTabulku() {
     tabulkaTelo.textContent = "";
     tabulka.hidden = transakce.length === 0;
@@ -243,7 +243,7 @@ function vykresliTabulku() {
     aktualizujSouhrn();
 }
 
-// Zkontroluje kladné číslo, povolí jednu tečku nebo čárku
+// zkontroluje kladne cislo, povoli jednu tecku nebo carku
 function obsahujeCislo(text) {
     if (text === "") {
         return false;
@@ -266,7 +266,7 @@ function obsahujeCislo(text) {
     return pocetCislic > 0;
 }
 
-// Zkontroluje, jestli jsou všechny údaje vyplněné
+// zkontroluje, jestli jsou vsechny udaje vyplnene
 function overFormular() {
     if (datumInput.value === "") {
         zobrazZpravu("Vyplň datum.", true);
@@ -294,9 +294,9 @@ function overFormular() {
     return true;
 }
 
-// Přidá nový záznam nebo uloží úpravu
+// prida novy zaznam nebo ulozi upravu
 function odeslatFormular(udalost) {
-    // Formulář běžně obnoví stránku, tomu zabráníme (muhahahaha)
+    // formular bezne obnovi stranku, tomu zabranime (muhahahaha)
     udalost.preventDefault();
 
     if (!overFormular()) {
@@ -342,13 +342,13 @@ function odeslatFormular(udalost) {
     vykresliTabulku();
 }
 
-// Zruší úpravu a vyčistí formulář
+// zrusi upravu a vycisti formular
 function zrusitUpravu() {
     ukonciUpravu();
     zobrazZpravu("Úprava byla zrušena.");
 }
 
-// Zablokuje minus, e, plus a jiné neplatné znaky
+// zablokuje minus, e, plus a jine neplatne znaky
 function zakazatNeplatneZnaky(udalost) {
     const klaves = udalost.key;
     if (klaves === "-" || klaves === "e" || klaves === "E" || klaves === "+") {
@@ -362,7 +362,7 @@ function zakazatNeplatneZnaky(udalost) {
     }
 }
 
-// Zkontroluje text vložený z schránky
+// zkontroluje text vlozeny z schranky
 function overVlozenyText(udalost) {
     const vlozenyText = udalost.clipboardData.getData("text");
     if (!obsahujeCislo(vlozenyText)) {
