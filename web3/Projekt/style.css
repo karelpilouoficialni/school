@@ -151,6 +151,18 @@ body {
     letter-spacing: 0;
 }
 
+.hlavicka-info button {
+    padding: 5px 9px;
+    font-size: 0.62rem;
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+.hlavicka-info button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
 /* ---------- 3. Rozložení a karty ---------- */
 .rozlozeni {
     display: grid;

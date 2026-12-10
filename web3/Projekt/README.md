@@ -36,7 +36,10 @@ AI (OpenCode) byla použita především k vytvoření HTML a CSS. U JavaScriptu
 
 ## Testovací data
 
-Složka `test-data/` obsahuje soubory `validni.csv`, `chybne.csv` a `specialni-znaky.csv`. Doplní se v posledním kroku.
+Složka `test-data/` obsahuje:
+- `validni.csv` - správné záznamy pro import
+- `chybne.csv` - chyby, duplicita a špatný formát pro otestování importu
+- `specialni-znaky.csv` - středník, uvozovky a diakritika
 
 <details>
 <summary>TO DO, plán kroků</summary>
@@ -55,6 +58,6 @@ Složka `test-data/` obsahuje soubory `validni.csv`, `chybne.csv` a `specialni-z
 - [x] 12. Druhý formulář (kategorie)
 - [x] 13. CSV export
 - [x] 14. CSV import s kontrolou chyb a duplicit
-- [ ] 15. test-data, README, finální úpravy vzhledu a přístupnosti
+- [x] 15. test-data, README, finální úpravy vzhledu a přístupnosti
 
 </details>
