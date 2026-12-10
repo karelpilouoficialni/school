@@ -23,6 +23,7 @@ const pocetZaznamu = document.getElementById("pocetZaznamu");
 const zprava = document.getElementById("zprava");
 const tlacitkoOdeslat = document.getElementById("tlacitkoOdeslat");
 const tlacitkoZrusit = document.getElementById("tlacitkoZrusit");
+const tlacitkoExport = document.getElementById("tlacitkoExport");
 
 // klic pro localstorage
 const KLIC = "ucetnictvi_transakce";
@@ -243,6 +244,34 @@ function vykresliTabulku() {
     aktualizujSouhrn();
 }
 
+// pripravi text pro csv, uvozovky a stredniky osetri zdvojenim uvozovek
+function pripravCsvText(hodnota) {
+    const text = String(hodnota);
+    return '"' + text.replace(/"/g, '""') + '"';
+}
+
+// exportuje zaznamy do csv souboru
+function exportujCsv() {
+    let csv = "id;datum;typ;kategorie;popis;castka\n";
+
+    for (let i = 0; i < transakce.length; i++) {
+        const polozka = transakce[i];
+        const radek = polozka.id + ";" + polozka.datum + ";" + polozka.typ + ";" +
+            pripravCsvText(polozka.kategorie) + ";" +
+            pripravCsvText(polozka.popis) + ";" +
+            upravCastku(polozka.castka);
+        csv += radek + "\n";
+    }
+
+    const soubor = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const odkaz = document.createElement("a");
+    odkaz.href = URL.createObjectURL(soubor);
+    odkaz.download = "zaznamy.csv";
+    odkaz.click();
+    URL.revokeObjectURL(odkaz.href);
+    zobrazZpravu("CSV soubor byl exportován.");
+}
+
 // zkontroluje kladne cislo, povoli jednu tecku nebo carku
 function obsahujeCislo(text) {
     if (text === "") {
@@ -375,6 +404,7 @@ formular.addEventListener("submit", odeslatFormular);
 tlacitkoZrusit.addEventListener("click", zrusitUpravu);
 castkaInput.addEventListener("keydown", zakazatNeplatneZnaky);
 castkaInput.addEventListener("paste", overVlozenyText);
+tlacitkoExport.addEventListener("click", exportujCsv);
 
 nactiData();
 vykresliTabulku();
