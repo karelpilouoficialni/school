@@ -52,7 +52,7 @@ Složka `test-data/` obsahuje soubory `validni.csv`, `chybne.csv` a `specialni-z
 - [x] 9. Validace formuláře (povinná pole, rozsahy, pravidlo navíc)
 - [x] 10. Souhrn: příjmy, výdaje, bilance
 - [x] 11. Filtrování, vyhledávání, řazení
-- [ ] 12. Druhý formulář (kategorie)
+- [x] 12. Druhý formulář (kategorie)
 - [x] 13. CSV export
 - [x] 14. CSV import s kontrolou chyb a duplicit
 - [ ] 15. test-data, README, finální úpravy vzhledu a přístupnosti

@@ -43,6 +43,19 @@
         </section>
 
         <section>
+            <h2>Kategorie</h2>
+            <form id="formularKategorie">
+                <div class="pole">
+                    <label for="novaKategorie">Nová kategorie</label>
+                    <input type="text" id="novaKategorie" name="novaKategorie" placeholder="např. Jídlo">
+                </div>
+                <div class="tlacitka">
+                    <button type="submit">Přidat kategorii</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
             <h2>Nový záznam</h2>
             <form id="formularTransakce">
                 <fieldset>
@@ -91,7 +104,9 @@
                         </div>
                         <div class="pole">
                             <label for="kategorie">Účet / kategorie</label>
-                            <input type="text" id="kategorie" name="kategorie" placeholder="např. 501 – Nákup">
+                            <select id="kategorie" name="kategorie">
+                                <option value="">Vyber kategorii</option>
+                            </select>
                         </div>
                         <div class="pole cely">
                             <label for="popis">Popis dokladu</label>

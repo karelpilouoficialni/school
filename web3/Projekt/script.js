@@ -11,6 +11,8 @@ const typInput = document.getElementById("typ");
 const kategorieInput = document.getElementById("kategorie");
 const popisInput = document.getElementById("popis");
 const castkaInput = document.getElementById("castka");
+const formularKategorie = document.getElementById("formularKategorie");
+const novaKategorieInput = document.getElementById("novaKategorie");
 
 // mista v html, kam vkladame vysledky
 const tabulka = document.getElementById("tabulka");
@@ -32,6 +34,9 @@ const razeni = document.getElementById("razeni");
 
 // klic pro localstorage
 const KLIC = "ucetnictvi_transakce";
+const KLIC_KATEGORIE = "ucetnictvi_kategorie";
+
+let kategorie = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
 
 // ulozi data do localstorage
 function ulozData() {
@@ -39,6 +44,14 @@ function ulozData() {
         localStorage.setItem(KLIC, JSON.stringify(transakce));
     } catch (chyba) {
         console.error("Data se nepodařilo uložit.", chyba);
+    }
+}
+
+function ulozKategorie() {
+    try {
+        localStorage.setItem(KLIC_KATEGORIE, JSON.stringify(kategorie));
+    } catch (chyba) {
+        console.error("Kategorie se nepodařilo uložit.", chyba);
     }
 }
 
@@ -50,6 +63,52 @@ function upravCastku(hodnota) {
         return 0;
     }
     return Math.abs(castka);
+}
+
+function vykresliKategorie(vybranaKategorie) {
+    kategorieInput.options.length = 0;
+
+    const prvni = new Option("Vyber kategorii", "");
+    kategorieInput.options[0] = prvni;
+
+    for (let i = 0; i < kategorie.length; i++) {
+        kategorieInput.options[kategorieInput.options.length] = new Option(kategorie[i], kategorie[i]);
+    }
+
+    if (vybranaKategorie) {
+        let existuje = false;
+        for (let i = 0; i < kategorie.length; i++) {
+            if (kategorie[i] === vybranaKategorie) {
+                existuje = true;
+                break;
+            }
+        }
+        if (!existuje) {
+            kategorieInput.options[kategorieInput.options.length] = new Option(vybranaKategorie, vybranaKategorie);
+        }
+        kategorieInput.value = vybranaKategorie;
+    } else {
+        kategorieInput.value = "";
+    }
+}
+
+function nactiKategorie() {
+    try {
+        const ulozene = localStorage.getItem(KLIC_KATEGORIE);
+        if (ulozene !== null) {
+            const nactene = JSON.parse(ulozene);
+            if (Array.isArray(nactene)) {
+                kategorie = [];
+                for (let i = 0; i < nactene.length; i++) {
+                    if (typeof nactene[i] === "string" && nactene[i] !== "") {
+                        kategorie.push(nactene[i]);
+                    }
+                }
+            }
+        }
+    } catch (chyba) {
+        console.error("Kategorie se nepodařilo načíst.", chyba);
+    }
 }
 
 // nacte data z localstorage
@@ -101,7 +160,7 @@ function najdiTransakci(id) {
 function naplFormular(polozka) {
     datumInput.value = polozka.datum;
     typInput.value = polozka.typ;
-    kategorieInput.value = polozka.kategorie;
+    vykresliKategorie(polozka.kategorie);
     popisInput.value = polozka.popis;
     castkaInput.value = polozka.castka;
 }
@@ -557,6 +616,29 @@ function odeslatFormular(udalost) {
     vykresliTabulku();
 }
 
+function pridejKategorii(udalost) {
+    udalost.preventDefault();
+
+    const nazev = novaKategorieInput.value.trim();
+    if (nazev === "") {
+        zobrazZpravu("Vyplň název kategorie.", true);
+        return;
+    }
+
+    for (let i = 0; i < kategorie.length; i++) {
+        if (kategorie[i].toLowerCase() === nazev.toLowerCase()) {
+            zobrazZpravu("Tato kategorie už existuje.", true);
+            return;
+        }
+    }
+
+    kategorie.push(nazev);
+    ulozKategorie();
+    vykresliKategorie(nazev);
+    formularKategorie.reset();
+    zobrazZpravu("Kategorie byla přidána.");
+}
+
 // zrusi upravu a vycisti formular
 function zrusitUpravu() {
     ukonciUpravu();
@@ -600,6 +682,9 @@ souborImport.addEventListener("change", importujCsv);
 hledatInput.addEventListener("input", vykresliTabulku);
 filtrTyp.addEventListener("change", vykresliTabulku);
 razeni.addEventListener("change", vykresliTabulku);
+formularKategorie.addEventListener("submit", pridejKategorii);
 
+nactiKategorie();
+vykresliKategorie();
 nactiData();
 vykresliTabulku();
