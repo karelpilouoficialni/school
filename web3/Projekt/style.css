@@ -431,6 +431,21 @@ button.zrusit:hover {
     background: var(--akcent-mirne);
 }
 
+#sekceZaznam hr {
+    margin: 18px 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+}
+
+#sekceZaznam h3 {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+}
+
+#denik .mricka {
+    margin-bottom: 14px;
+}
+
 .akce {
     display: flex;
     gap: 6px;

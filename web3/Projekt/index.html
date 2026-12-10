@@ -42,20 +42,7 @@
             </p>
         </section>
 
-        <section>
-            <h2>Kategorie</h2>
-            <form id="formularKategorie">
-                <div class="pole">
-                    <label for="novaKategorie">Nová kategorie</label>
-                    <input type="text" id="novaKategorie" name="novaKategorie" placeholder="např. Jídlo">
-                </div>
-                <div class="tlacitka">
-                    <button type="submit">Přidat kategorii</button>
-                </div>
-            </form>
-        </section>
-
-        <section>
+        <section id="sekceZaznam">
             <h2>Nový záznam</h2>
             <form id="formularTransakce">
                 <fieldset>
@@ -127,9 +114,21 @@
                     <button type="button" id="tlacitkoZrusit" class="zrusit" hidden>Zrušit úpravu</button>
                 </div>
             </form>
+
+            <hr>
+            <h3>Přidat kategorii</h3>
+            <form id="formularKategorie">
+                <div class="pole">
+                    <label for="novaKategorie">Nová kategorie</label>
+                    <input type="text" id="novaKategorie" name="novaKategorie" placeholder="např. Jídlo">
+                </div>
+                <div class="tlacitka">
+                    <button type="submit">Přidat kategorii</button>
+                </div>
+            </form>
         </section>
 
-        <section>
+        <section id="denik">
             <h2>Deník <span id="pocetZaznamu" class="pocet">(0)</span> <span class="podnadpis">přehled záznamů</span></h2>
             <p id="zprava" class="zprava" role="status"></p>
             <div class="mricka">
