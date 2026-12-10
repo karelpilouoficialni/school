@@ -117,6 +117,29 @@
         <section>
             <h2>Deník <span id="pocetZaznamu" class="pocet">(0)</span> <span class="podnadpis">přehled záznamů</span></h2>
             <p id="zprava" class="zprava" role="status"></p>
+            <div class="mricka">
+                <div class="pole">
+                    <label for="hledat">Hledat</label>
+                    <input type="text" id="hledat" placeholder="Hledat v záznamech">
+                </div>
+                <div class="pole">
+                    <label for="filtrTyp">Pohyb</label>
+                    <select id="filtrTyp">
+                        <option value="vse">Vše</option>
+                        <option value="prijem">Příjem</option>
+                        <option value="vydaj">Výdaj</option>
+                    </select>
+                </div>
+                <div class="pole">
+                    <label for="razeni">Řazení</label>
+                    <select id="razeni">
+                        <option value="datum-desc">Datum od nejnovějšího</option>
+                        <option value="datum-asc">Datum od nejstaršího</option>
+                        <option value="castka-desc">Částka od nejvyšší</option>
+                        <option value="castka-asc">Částka od nejnižší</option>
+                    </select>
+                </div>
+            </div>
             <p id="prazdnyStav">Zatím tu nic není. Zaúčtuj první doklad.</p>
             <div class="tabulka-obal">
                 <table id="tabulka">

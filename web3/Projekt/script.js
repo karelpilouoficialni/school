@@ -26,6 +26,9 @@ const tlacitkoZrusit = document.getElementById("tlacitkoZrusit");
 const tlacitkoExport = document.getElementById("tlacitkoExport");
 const tlacitkoImport = document.getElementById("tlacitkoImport");
 const souborImport = document.getElementById("souborImport");
+const hledatInput = document.getElementById("hledat");
+const filtrTyp = document.getElementById("filtrTyp");
+const razeni = document.getElementById("razeni");
 
 // klic pro localstorage
 const KLIC = "ucetnictvi_transakce";
@@ -179,15 +182,63 @@ function aktualizujSouhrn() {
     souhrnBilance.textContent = (prijmy - vydaje) + " Kč";
 }
 
-// vykresli vsechny zaznamy do tabulky
-function vykresliTabulku() {
-    tabulkaTelo.textContent = "";
-    tabulka.hidden = transakce.length === 0;
-    prazdnyStav.hidden = transakce.length > 0;
-    pocetZaznamu.textContent = "(" + transakce.length + ")";
+// vrati transakce po filtrovani a serazeni
+function ziskejZobrazeneTransakce() {
+    const hledanyText = hledatInput.value.toLowerCase();
+    const vybranyTyp = filtrTyp.value;
+    const vybraneRazeni = razeni.value;
+    let vysledek = [];
 
     for (let i = 0; i < transakce.length; i++) {
         const polozka = transakce[i];
+        const datumText = polozka.datum || "";
+        const kategorieText = polozka.kategorie || "";
+        const popisText = polozka.popis || "";
+        const textZaznamu = (datumText + " " + kategorieText + " " + popisText).toLowerCase();
+        const odpovidaHledani = hledanyText === "" || textZaznamu.indexOf(hledanyText) !== -1;
+        const odpovidaTypu = vybranyTyp === "vse" || polozka.typ === vybranyTyp;
+
+        if (odpovidaHledani && odpovidaTypu) {
+            vysledek.push(polozka);
+        }
+    }
+
+    vysledek.sort(function (a, b) {
+        if (vybraneRazeni === "datum-asc") {
+            if (a.datum < b.datum) { return -1; }
+            if (a.datum > b.datum) { return 1; }
+            return 0;
+        }
+        if (vybraneRazeni === "castka-desc") {
+            return upravCastku(b.castka) - upravCastku(a.castka);
+        }
+        if (vybraneRazeni === "castka-asc") {
+            return upravCastku(a.castka) - upravCastku(b.castka);
+        }
+        if (a.datum > b.datum) { return -1; }
+        if (a.datum < b.datum) { return 1; }
+        return 0;
+    });
+
+    return vysledek;
+}
+
+// vykresli vsechny zaznamy do tabulky
+function vykresliTabulku() {
+    const zobrazeneTransakce = ziskejZobrazeneTransakce();
+
+    tabulkaTelo.textContent = "";
+    tabulka.hidden = zobrazeneTransakce.length === 0;
+    prazdnyStav.hidden = zobrazeneTransakce.length > 0;
+    if (transakce.length === 0) {
+        prazdnyStav.textContent = "Zatím tu nic není. Zaúčtuj první doklad.";
+    } else {
+        prazdnyStav.textContent = "Žádný záznam neodpovídá filtru.";
+    }
+    pocetZaznamu.textContent = "(" + zobrazeneTransakce.length + "/" + transakce.length + ")";
+
+    for (let i = 0; i < zobrazeneTransakce.length; i++) {
+        const polozka = zobrazeneTransakce[i];
         const radek = tabulkaTelo.insertRow();
 
         let typText = "Výdaj";
@@ -546,6 +597,9 @@ castkaInput.addEventListener("paste", overVlozenyText);
 tlacitkoExport.addEventListener("click", exportujCsv);
 tlacitkoImport.addEventListener("click", otevriImport);
 souborImport.addEventListener("change", importujCsv);
+hledatInput.addEventListener("input", vykresliTabulku);
+filtrTyp.addEventListener("change", vykresliTabulku);
+razeni.addEventListener("change", vykresliTabulku);
 
 nactiData();
 vykresliTabulku();
