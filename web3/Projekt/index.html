@@ -19,6 +19,9 @@
         <div class="hlavicka-info" aria-label="Nastavení deníku">
             <span>Účetní období <strong>2026</strong></span>
             <span>Měna <strong>CZK</strong></span>
+            <button type="button" id="tlacitkoExport">Export CSV</button>
+            <button type="button" id="tlacitkoImport">Import CSV</button>
+            <input type="file" id="souborImport" accept=".csv,text/csv" hidden>
         </div>
     </header>
 
@@ -114,11 +117,6 @@
         <section>
             <h2>Deník <span id="pocetZaznamu" class="pocet">(0)</span> <span class="podnadpis">přehled záznamů</span></h2>
             <p id="zprava" class="zprava" role="status"></p>
-            <div class="tlacitka">
-                <button type="button" id="tlacitkoExport">Export CSV</button>
-                <button type="button" id="tlacitkoImport">Import CSV</button>
-                <input type="file" id="souborImport" accept=".csv,text/csv" hidden>
-            </div>
             <p id="prazdnyStav">Zatím tu nic není. Zaúčtuj první doklad.</p>
             <div class="tabulka-obal">
                 <table id="tabulka">
