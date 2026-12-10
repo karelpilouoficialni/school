@@ -24,6 +24,8 @@ const zprava = document.getElementById("zprava");
 const tlacitkoOdeslat = document.getElementById("tlacitkoOdeslat");
 const tlacitkoZrusit = document.getElementById("tlacitkoZrusit");
 const tlacitkoExport = document.getElementById("tlacitkoExport");
+const tlacitkoImport = document.getElementById("tlacitkoImport");
+const souborImport = document.getElementById("souborImport");
 
 // klic pro localstorage
 const KLIC = "ucetnictvi_transakce";
@@ -272,6 +274,139 @@ function exportujCsv() {
     zobrazZpravu("CSV soubor byl exportován.");
 }
 
+// rozdeleni csv radku podle stredniku, umi i text v uvozovkach
+function rozdelCsvRadek(radek) {
+    const hodnoty = [];
+    let aktualni = "";
+    let vUvozovkach = false;
+
+    for (let i = 0; i < radek.length; i++) {
+        const znak = radek.substring(i, i + 1);
+
+        if (znak === '"') {
+            if (vUvozovkach && radek.substring(i + 1, i + 2) === '"') {
+                aktualni += '"';
+                i++;
+            } else {
+                vUvozovkach = !vUvozovkach;
+            }
+        } else if (znak === ";" && !vUvozovkach) {
+            hodnoty.push(aktualni);
+            aktualni = "";
+        } else {
+            aktualni += znak;
+        }
+    }
+
+    hodnoty.push(aktualni);
+    return hodnoty;
+}
+
+// nacte csv soubor a prida zaznamy do aplikace
+function importujCsv() {
+    const soubor = souborImport.files[0];
+    if (!soubor) {
+        return;
+    }
+
+    const ctecka = new FileReader();
+    ctecka.onload = function () {
+        const text = String(ctecka.result).replace(/^\uFEFF/, "");
+        const radky = text.split(/\r?\n/);
+
+        if (radky.length === 0) {
+            zobrazZpravu("CSV soubor je prázdný.", true);
+            souborImport.value = "";
+            return;
+        }
+
+        const hlavicka = rozdelCsvRadek(radky[0].trim());
+        const ocekavana = ["id", "datum", "typ", "kategorie", "popis", "castka"];
+        let hlavickaOk = hlavicka.length === ocekavana.length;
+        for (let i = 0; i < ocekavana.length && hlavickaOk; i++) {
+            if (hlavicka[i].trim().toLowerCase() !== ocekavana[i]) {
+                hlavickaOk = false;
+            }
+        }
+
+        if (!hlavickaOk) {
+            zobrazZpravu("CSV má špatnou hlavičku.", true);
+            souborImport.value = "";
+            return;
+        }
+
+        let pridano = 0;
+        let preskoceno = 0;
+        let prepsano = 0;
+        let prepsatVse = null;
+
+        for (let i = 1; i < radky.length; i++) {
+            const radek = radky[i].trim();
+            if (radek === "") {
+                continue;
+            }
+
+            const hodnoty = rozdelCsvRadek(radek);
+            if (hodnoty.length !== 6) {
+                preskoceno++;
+                continue;
+            }
+
+            const id = parseInt(hodnoty[0].trim(), 10);
+            const datum = hodnoty[1].trim();
+            const typ = hodnoty[2].trim();
+            const kategorie = hodnoty[3].trim();
+            const popis = hodnoty[4].trim();
+            const castka = upravCastku(hodnoty[5].trim());
+
+            if (isNaN(id) || datum.length < 10 || (typ !== "prijem" && typ !== "vydaj") || kategorie === "" || popis === "" || castka === 0) {
+                preskoceno++;
+                continue;
+            }
+
+            const zaznam = {
+                id: id,
+                datum: datum,
+                typ: typ,
+                kategorie: kategorie,
+                popis: popis,
+                castka: castka
+            };
+
+            let indexExistujiciho = -1;
+            for (let j = 0; j < transakce.length; j++) {
+                if (transakce[j].id === id) {
+                    indexExistujiciho = j;
+                    break;
+                }
+            }
+
+            if (indexExistujiciho !== -1) {
+                if (prepsatVse === null) {
+                    prepsatVse = confirm("Nalezeny záznamy se stejným ID. Přepsat existující záznamy?");
+                }
+                if (prepsatVse) {
+                    transakce[indexExistujiciho] = zaznam;
+                    prepsano++;
+                } else {
+                    preskoceno++;
+                }
+                continue;
+            }
+
+            transakce.push(zaznam);
+            pridano++;
+        }
+
+        ulozData();
+        vykresliTabulku();
+        zobrazZpravu("Import hotový. Přidáno: " + pridano + ", přepsáno: " + prepsano + ", přeskočeno: " + preskoceno + ".", pridano === 0 && prepsano === 0);
+        souborImport.value = "";
+    };
+
+    ctecka.readAsText(soubor, "UTF-8");
+}
+
 // zkontroluje kladne cislo, povoli jednu tecku nebo carku
 function obsahujeCislo(text) {
     if (text === "") {
@@ -400,11 +535,17 @@ function overVlozenyText(udalost) {
     }
 }
 
+function otevriImport() {
+    souborImport.click();
+}
+
 formular.addEventListener("submit", odeslatFormular);
 tlacitkoZrusit.addEventListener("click", zrusitUpravu);
 castkaInput.addEventListener("keydown", zakazatNeplatneZnaky);
 castkaInput.addEventListener("paste", overVlozenyText);
 tlacitkoExport.addEventListener("click", exportujCsv);
+tlacitkoImport.addEventListener("click", otevriImport);
+souborImport.addEventListener("change", importujCsv);
 
 nactiData();
 vykresliTabulku();
