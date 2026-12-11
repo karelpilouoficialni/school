@@ -1,0 +1,29 @@
+html css js
+prevazne reaktivni
+
+data a crud
+ulozeni do local storage
+
+formulare a validace - min 2 formularove ucely, alespoň jedno pravidlo navíc
+neukládat neplatna data ale upozornit na ne
+
+ovladani a vypocty - funkcni vyhledavani filtrovani atd
+
+csv export a import - podle skutečného csv se vsemi daty, spravne zpracovat diakritiky oddelovace uvozovky atd
+
+kvalita - responzivni a prehledne html + css, strukturovane js funkce, osetreni chyb, textcontent.. aplikace musí jit spustit dle readme. bez placenych služeb (shrnuti co ma aplikace delat)
+
+odevzdani:
+github
+readme: co aplikace dela, o cem je, oduvodneni pouziti ai
+slozka text-data se soubory validni csv (min 5 radku), chybne csv (min 2 chyby) a specialni znaky csv
+ucitel overi crud, stav po f5, chybne formulare, filtr/rizeni a cyklus export - smazani - import vcetne vadnych csv
+
+
+kontroly:
+1. model dat, formular a vytvoreni zaznamu
+2. kompletni crud, local storage a ukázka csv
+lednova obhajoba: 10 min - prednes aplikace, alespoň jeden chybny vstup a odpovíte na 8 otázek na kod
+
+ai je povolena ale za výsledek odpovídáme, 
+(navazani na php)

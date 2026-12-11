@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+    <title>Spendly – účetní deník</title>
+</head>
+<body>
+    <header class="hlavicka">
+        <div class="znacka">
+            <span class="logo" aria-hidden="true">S</span>
+            <div>
+                <h1>Spendly</h1>
+                <p>Účetní deník a evidence dokladů</p>
+            </div>
+        </div>
+        <div class="hlavicka-info" aria-label="Nastavení deníku">
+            <span>Účetní období <strong>2026</strong></span>
+            <span>Měna <strong>CZK</strong></span>
+            <button type="button" id="tlacitkoExport">Export CSV</button>
+            <button type="button" id="tlacitkoImport">Import CSV</button>
+            <input type="file" id="souborImport" accept=".csv,text/csv" hidden>
+        </div>
+    </header>
+
+    <main class="rozlozeni">
+        <section id="souhrn">
+            <h2>Přehled účtu <span class="podnadpis">kontrolní součet</span></h2>
+            <p class="stat">
+                <span class="popisek">Příjmy</span>
+                <span class="hodnota" id="souhrnPrijmy">0 Kč</span>
+            </p>
+            <p class="stat">
+                <span class="popisek">Výdaje</span>
+                <span class="hodnota" id="souhrnVydaje">0 Kč</span>
+            </p>
+            <p class="stat">
+                <span class="popisek">Bilance</span>
+                <span class="hodnota" id="souhrnBilance">0 Kč</span>
+            </p>
+        </section>
+
+        <section id="sekceZaznam">
+            <h2>Nový záznam</h2>
+            <form id="formularTransakce">
+                <fieldset>
+                    <legend>Doklad</legend>
+                    <div class="mricka">
+                        <div class="pole">
+                            <label for="datum">Datum případu</label>
+                            <input type="date" id="datum" name="datum">
+                        </div>
+                        <div class="pole">
+                            <label for="doklad">Druh dokladu</label>
+                            <select id="doklad" name="doklad">
+                                <optgroup label="Pokladní doklady">
+                                    <option value="prijemka">Příjemka</option>
+                                    <option value="vydejka">Výdejka</option>
+                                </optgroup>
+                                <optgroup label="Faktury">
+                                    <option value="faktura-vydana">Faktura vydaná</option>
+                                    <option value="faktura-prijata">Faktura přijatá</option>
+                                </optgroup>
+                                <optgroup label="Banka">
+                                    <option value="vypis-z-bankovniho-uctu">Výpis z bankovního účtu</option>
+                                </optgroup>
+                                <optgroup label="Ostatní">
+                                    <option value="jiny-doklad">Jiný doklad</option>
+                                    <option value="interni-doklad">Interní doklad</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="pole cely">
+                            <label for="cisloDokladu">Číslo dokladu</label>
+                            <input type="text" id="cisloDokladu" name="cisloDokladu" placeholder="např. 2026/014">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Účetní případ</legend>
+                    <div class="mricka">
+                        <div class="pole">
+                            <label for="typ">Typ pohybu</label>
+                            <select id="typ" name="typ">
+                                <option value="prijem">Příjem</option>
+                                <option value="vydaj">Výdaj</option>
+                            </select>
+                        </div>
+                        <div class="pole">
+                            <label for="kategorie">Účet / kategorie</label>
+                            <select id="kategorie" name="kategorie">
+                                <option value="">Vyber kategorii</option>
+                            </select>
+                        </div>
+                        <div class="pole cely">
+                            <label for="popis">Popis dokladu</label>
+                            <input type="text" id="popis" name="popis" placeholder="např. faktura č. 2026/014">
+                        </div>
+                        <div class="pole cely">
+                            <label for="castka">Částka</label>
+                            <div class="castka-pole">
+                                <input type="number" id="castka" name="castka" min="0.01" step="0.01" placeholder="0,00">
+                                <span class="mena">Kč</span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="tlacitka">
+                    <button type="submit" id="tlacitkoOdeslat">Zaúčtovat</button>
+                    <button type="button" id="tlacitkoZrusit" class="zrusit" hidden>Zrušit úpravu</button>
+                </div>
+            </form>
+
+            <hr>
+            <h3>Přidat kategorii</h3>
+            <form id="formularKategorie">
+                <div class="pole">
+                    <label for="novaKategorie">Nová kategorie</label>
+                    <input type="text" id="novaKategorie" name="novaKategorie" placeholder="např. Jídlo">
+                </div>
+                <div class="tlacitka">
+                    <button type="submit">Přidat kategorii</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="denik">
+            <h2>Deník <span id="pocetZaznamu" class="pocet">(0)</span> <span class="podnadpis">přehled záznamů</span></h2>
+            <p id="zprava" class="zprava" role="status"></p>
+            <div class="mricka">
+                <div class="pole">
+                    <label for="hledat">Hledat</label>
+                    <input type="text" id="hledat" placeholder="Hledat v záznamech">
+                </div>
+                <div class="pole">
+                    <label for="filtrTyp">Pohyb</label>
+                    <select id="filtrTyp">
+                        <option value="vse">Vše</option>
+                        <option value="prijem">Příjem</option>
+                        <option value="vydaj">Výdaj</option>
+                    </select>
+                </div>
+                <div class="pole">
+                    <label for="razeni">Řazení</label>
+                    <select id="razeni">
+                        <option value="datum-desc">Datum od nejnovějšího</option>
+                        <option value="datum-asc">Datum od nejstaršího</option>
+                        <option value="castka-desc">Částka od nejvyšší</option>
+                        <option value="castka-asc">Částka od nejnižší</option>
+                    </select>
+                </div>
+            </div>
+            <p id="prazdnyStav">Zatím tu nic není. Zaúčtuj první doklad.</p>
+            <div class="tabulka-obal">
+                <table id="tabulka">
+                    <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Pohyb</th>
+                            <th>Účet</th>
+                            <th>Popis dokladu</th>
+                            <th class="castka">Částka</th>
+                            <th>Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabulkaTela"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

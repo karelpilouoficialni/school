@@ -1,0 +1,5 @@
+id;datum;typ;kategorie;popis;castka
+1;2026-01-15;prijem;Mzda;"Výplata za leden";25000
+2;2026-01-16;vydaj;Jídlo;"Nákup potravin";850
+3;2026-01-18;vydaj;Doprava;"Měsíční jízdenka";550
+4;2026-01-20;vydaj;Bydlení;"Nájem";12000

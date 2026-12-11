@@ -1,0 +1,4 @@
+id;datum;typ;kategorie;popis;castka
+11;2026-03-01;vydaj;Jídlo;"Nákup; rohlíky, máslo";120
+12;2026-03-02;vydaj;Bydlení;"Tisk ""faktury""";45
+13;2026-03-03;prijem;Mzda;"Příplatek za víkend";1500
