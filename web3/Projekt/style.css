@@ -1,27 +1,18 @@
-/* ============================================================
-   SPENDLY – účetní deník
-   Styl „papírového“ účetnictví: tenké linky, tmavý inkoust,
-   monochromatické částky a razítkové popisky.
-   ============================================================ */
-
-/* ---------- 1. Základ + proměnné ---------- */
+/* 1. zaklad a promenne */
 :root {
     color-scheme: light;
 
-    /* Papír, karty a pole */
     --papir: #f2f0ea;
     --karta: #fffefa;
     --karta-mirne: #f7f5f0;
     --pole: #ffffff;
 
-    /* Inkoust a linky */
     --ink: #16283c;
     --ink-mute: #5c6b7b;
     --ink-jemny: #8a97a5;
     --rule: #d9dde2;
     --rule-silny: #9dabb9;
 
-    /* Sémantické barvy */
     --prijem: #176b4d;
     --vydaj: #a23549;
     --prijem-pozadi: #e8f4ee;
@@ -30,21 +21,18 @@
     --akcent-tmavy: #0f3854;
     --akcent-mirne: #e7eff5;
 
-    /* Tvarování */
     --polomer: 4px;
     --stin: 0 12px 28px -20px rgba(22, 40, 60, 0.45);
     --prechod: 0.18s ease;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* Reset + globální nastavení */
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
-/* Důležité: [hidden] musí vyhrát nad ostatními display pravidly */
 [hidden] {
     display: none !important;
 }
@@ -61,7 +49,6 @@ body {
     font-size: 15px;
     line-height: 1.45;
     background-color: var(--papir);
-    /* Jemná „čtvercová“ síť jako na účetním papíře */
     background-image:
         linear-gradient(rgba(23, 75, 110, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(23, 75, 110, 0.045) 1px, transparent 1px);
@@ -74,7 +61,7 @@ body {
     color: #fff;
 }
 
-/* ---------- 2. Hlavička ---------- */
+/* 2. hlavicka */
 .hlavicka {
     position: sticky;
     top: 0;
@@ -164,7 +151,7 @@ body {
     background: rgba(255, 255, 255, 0.12);
 }
 
-/* ---------- 3. Rozložení a karty ---------- */
+/* 3. rozlozeni a karty */
 .rozlozeni {
     display: grid;
     grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
@@ -185,7 +172,6 @@ body {
     box-shadow: var(--stin);
 }
 
-/* Tenký „vodorovný šv“ nahoře na kartě */
 .rozlozeni section::before {
     content: "";
     position: absolute;
@@ -225,7 +211,7 @@ body {
     letter-spacing: 0;
 }
 
-/* ---------- 4. Souhrn (tři statistické karty) ---------- */
+/* 4. souhrn */
 #souhrn {
     grid-column: 1 / -1;
     display: grid;
@@ -283,7 +269,7 @@ body {
     white-space: nowrap;
 }
 
-/* ---------- 5. Formulář ---------- */
+/* 5. formular */
 form {
     display: grid;
     gap: 14px;
@@ -363,7 +349,6 @@ button:focus-visible {
     color: var(--ink-jemny);
 }
 
-/* Vlastní šipka u selectu (inline SVG, bez externích knihoven) */
 select {
     appearance: none;
     -webkit-appearance: none;
@@ -391,8 +376,7 @@ select {
     font-size: 0.82rem;
 }
 
-
-/* ---------- 6. Tlačítka ---------- */
+/* 6. tlacitka */
 .tlacitka {
     display: flex;
     flex-wrap: wrap;
@@ -482,7 +466,7 @@ button.smazat:hover {
     background: var(--vydaj);
 }
 
-/* ---------- 7. Hlášky a prázdný stav ---------- */
+/* 7. hlasky a prazdny stav */
 .zprava:empty {
     display: none;
 }
@@ -529,7 +513,7 @@ button.smazat:hover {
     font-size: 1.4rem;
 }
 
-/* ---------- 8. Tabulka deníku ---------- */
+/* 8. tabulka deniku */
 .tabulka-obal {
     overflow-x: auto;
 }
@@ -567,7 +551,6 @@ tbody tr:hover {
     background: var(--akcent-mirne);
 }
 
-/* Druh pohybu jako malý „razítkový“ štítek */
 td.doklad {
     color: var(--ink-mute);
     font-size: 0.8rem;
@@ -620,7 +603,7 @@ td.castka {
 .castka.prijem { color: var(--prijem); }
 .castka.vydaj { color: var(--vydaj); }
 
-/* ---------- 9. Responzivita ---------- */
+/* 9. responzivita */
 @media (max-width: 980px) {
     .rozlozeni {
         grid-template-columns: 1fr;
@@ -674,7 +657,6 @@ td.castka {
         border: 0;
     }
 
-    /* Popisky Sloupců na mobilu přes CSS – HTML zůstává stejné */
     #tabulka td::before {
         color: var(--ink-jemny);
         font-size: 0.58rem;
@@ -710,7 +692,7 @@ td.castka {
     }
 }
 
-/* ---------- 10. Tisk deníku ---------- */
+/* 10. tisk deniku */
 @media print {
     body {
         background: #fff;
@@ -750,7 +732,7 @@ td.castka {
     }
 }
 
-/* ---------- 11. Respektování nastavení „méně animací“ ---------- */
+/* 11. mene animaci */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

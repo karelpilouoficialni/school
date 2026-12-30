@@ -40,7 +40,7 @@ Sloupce:
 - `kategorie` a `popis` - neprázdný text
 - `castka` - kladné číslo s tečkou nebo čárkou, bez záporného znaménka
 
-Import kontroluje hlavičku, počet sloupců, datové typy, duplicity ID a vadné záznamy (vadné řádky přeskočí). Přepsání existujících záznamů se vždy nechá potvrdit uživatelem. Export stahuje všechny záznamy bez ohledu na zvolený filtr, takže funguje cyklus export → smazání → import.
+Import kontroluje hlavičku, počet sloupců, datové typy, duplicity ID, duplicitu druhu a čísla dokladu a vadné záznamy (vadné řádky přeskočí). Přepsání existujících záznamů se vždy nechá potvrdit uživatelem. Export stahuje všechny záznamy bez ohledu na zvolený filtr, takže funguje cyklus export → smazání → import.
 
 Starší CSV bez sloupců `doklad` a `cisloDokladu` se také naimportuje. Chybějící druh se doplní jako `jiny-doklad` a číslo dokladu zůstane prázdné. Dřívější druhy `interni-doklad` a `vypis-z-bankovniho-uctu` se v CSV importu přeskočí jako neplatné, ale záznamy už uložené v localStorage se při načtení stránky samy převedou na `jiny-doklad`.
 

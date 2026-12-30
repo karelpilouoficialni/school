@@ -42,7 +42,10 @@ const KLIC_KATEGORIE = "ucetnictvi_kategorie";
 const KONAMI_KOD = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight"];
 let historieKlaves = [];
 
-let kategorie = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
+// vychozi kategorie pro prvni spusteni
+const VYCHOZI_KATEGORIE = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
+
+let kategorie = VYCHOZI_KATEGORIE.slice();
 
 // ceske nazvy druhu dokladu (hodnota v selectu -> text pro tabulku)
 const NAZVY_DOKLADU = {
@@ -53,6 +56,7 @@ const NAZVY_DOKLADU = {
     "jiny-doklad": "Jiný doklad"
 };
 
+// overi, jestli je druh dokladu v povolenem seznamu
 function jePlatnyDoklad(hodnota) {
     return Object.prototype.hasOwnProperty.call(NAZVY_DOKLADU, hodnota);
 }
@@ -76,6 +80,7 @@ function povinnyTypDokladu(doklad) {
     return null;
 }
 
+// cesky nazev druhu dokladu, neznamy vrati "Jiný doklad"
 function nazevDokladu(hodnota) {
     if (jePlatnyDoklad(hodnota)) {
         return NAZVY_DOKLADU[hodnota];
@@ -98,6 +103,7 @@ function ulozData() {
     }
 }
 
+// ulozi kategorie do localstorage
 function ulozKategorie() {
     try {
         localStorage.setItem(KLIC_KATEGORIE, JSON.stringify(kategorie));
@@ -119,6 +125,7 @@ function upravCastku(hodnota) {
     return castka;
 }
 
+// naplni select kategorii a pripadne vybere zadanou hodnotu
 function vykresliKategorie(vybranaKategorie) {
     kategorieInput.options.length = 0;
 
@@ -146,6 +153,7 @@ function vykresliKategorie(vybranaKategorie) {
     }
 }
 
+// nacte kategorie z localstorage
 function nactiKategorie() {
     try {
         const ulozene = localStorage.getItem(KLIC_KATEGORIE);
@@ -618,6 +626,20 @@ function importujCsv() {
                 preskoceno++;
                 continue;
             }
+            // stejny druh a cislo dokladu nesmi mit dva ruzne zaznamy
+            if (cisloDokladu !== "") {
+                let kolizeDokladu = false;
+                for (let j = 0; j < transakce.length; j++) {
+                    if (transakce[j].id !== id && transakce[j].doklad === doklad && transakce[j].cisloDokladu === cisloDokladu) {
+                        kolizeDokladu = true;
+                        break;
+                    }
+                }
+                if (kolizeDokladu) {
+                    preskoceno++;
+                    continue;
+                }
+            }
 
             const zaznam = {
                 id: id,
@@ -751,11 +773,6 @@ function odeslatFormular(udalost) {
     }
 
     const castka = upravCastku(castkaInput.value);
-    if (castka === 0) {
-        zobrazZpravu("Částka musí být kladné číslo.", true);
-        return;
-    }
-
     let idZaznamu = vytvorNoveId();
     if (upravovaneId !== null) {
         idZaznamu = upravovaneId;
@@ -796,6 +813,7 @@ function odeslatFormular(udalost) {
     vykresliTabulku();
 }
 
+// prida novou kategorii, pokud uz stejna neexistuje
 function pridejKategorii(udalost) {
     udalost.preventDefault();
 
@@ -873,7 +891,7 @@ function spustPanicButton() {
     }
 
     transakce = [];
-    kategorie = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
+    kategorie = VYCHOZI_KATEGORIE.slice();
     upravovaneId = null;
 
     formular.reset();
@@ -906,6 +924,7 @@ function sledujPanicButton(udalost) {
     }
 }
 
+// otevre dialog pro vyber csv souboru
 function otevriImport() {
     souborImport.click();
 }
