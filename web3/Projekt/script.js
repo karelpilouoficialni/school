@@ -50,7 +50,6 @@ const NAZVY_DOKLADU = {
     "vydejka": "Výdejka",
     "faktura-vydana": "Faktura vydaná",
     "faktura-prijata": "Faktura přijatá",
-    "vypis-z-bankovniho-uctu": "Výpis z bankovního účtu",
     "jiny-doklad": "Jiný doklad"
 };
 

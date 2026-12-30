@@ -9,7 +9,7 @@ Stačí otevřít `index.html` v prohlížeči. Žádný server, knihovny ani ba
 ## Funkce
 
 - přidávání, zobrazení, úprava a mazání transakcí (s potvrzením)
-- druh a číslo dokladu (příjemka, výdejka, faktura vydaná, faktura přijatá, výpis z bankovního účtu, jiný doklad)
+- druh a číslo dokladu (příjemka, výdejka, faktura vydaná, faktura přijatá, jiný doklad)
 - kontrola vazby dokladu a pohybu (příjemka a faktura vydaná jsou příjem, výdejka a faktura přijatá jsou výdaj) a kontrola duplicitního čísla dokladu
 - správa kategorií (druhý formulář)
 - vyhledávání, filtrování a řazení záznamů
@@ -34,7 +34,7 @@ Sloupce:
 
 - `id` - kladné celé číslo
 - `datum` - skutečně existující datum ve tvaru `YYYY-MM-DD`
-- `doklad` - jedna z hodnot `prijemka`, `vydejka`, `faktura-vydana`, `faktura-prijata`, `vypis-z-bankovniho-uctu`, `jiny-doklad`
+- `doklad` - jedna z hodnot `prijemka`, `vydejka`, `faktura-vydana`, `faktura-prijata`, `jiny-doklad`
 - `cisloDokladu` - neprázdné číslo dokladu
 - `typ` - `prijem` nebo `vydaj`; musí odpovídat druhu dokladu (`prijemka` a `faktura-vydana` jen `prijem`, `vydejka` a `faktura-prijata` jen `vydaj`)
 - `kategorie` a `popis` - neprázdný text
@@ -42,7 +42,7 @@ Sloupce:
 
 Import kontroluje hlavičku, počet sloupců, datové typy, duplicity ID a vadné záznamy (vadné řádky přeskočí). Přepsání existujících záznamů se vždy nechá potvrdit uživatelem. Export stahuje všechny záznamy bez ohledu na zvolený filtr, takže funguje cyklus export → smazání → import.
 
-Starší CSV bez sloupců `doklad` a `cisloDokladu` se také naimportuje. Chybějící druh se doplní jako `jiny-doklad` a číslo dokladu zůstane prázdné. Zastaralý druh `interni-doklad` (z dřívějších záznamů v localStorage) se při načtení převede na `jiny-doklad`.
+Starší CSV bez sloupců `doklad` a `cisloDokladu` se také naimportuje. Chybějící druh se doplní jako `jiny-doklad` a číslo dokladu zůstane prázdné. Dřívější druhy `interni-doklad` a `vypis-z-bankovniho-uctu` se v CSV importu přeskočí jako neplatné, ale záznamy už uložené v localStorage se při načtení stránky samy převedou na `jiny-doklad`.
 
 ## Využití AI
 
