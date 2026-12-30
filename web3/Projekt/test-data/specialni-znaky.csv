@@ -1,4 +1,4 @@
 id;datum;doklad;cisloDokladu;typ;kategorie;popis;castka
 11;2026-03-01;jiny-doklad;"JD/2026; ""01""";vydaj;Jídlo;"Nákup; rohlíky, máslo";120
 12;2026-03-02;faktura-prijata;FP/2026-15;vydaj;Bydlení;"Tisk ""faktury""";45
-13;2026-03-03;interni-doklad;INT/2026-03;prijem;Mzda;Příplatek za víkend;1500
+13;2026-03-03;prijemka;PI-2026-03;prijem;Mzda;Příplatek za víkend;1500

@@ -51,12 +51,30 @@ const NAZVY_DOKLADU = {
     "faktura-vydana": "Faktura vydaná",
     "faktura-prijata": "Faktura přijatá",
     "vypis-z-bankovniho-uctu": "Výpis z bankovního účtu",
-    "jiny-doklad": "Jiný doklad",
-    "interni-doklad": "Interní doklad"
+    "jiny-doklad": "Jiný doklad"
 };
 
 function jePlatnyDoklad(hodnota) {
     return Object.prototype.hasOwnProperty.call(NAZVY_DOKLADU, hodnota);
+}
+
+// neznamy nebo stary druh dokladu nahradime jiny-doklad
+function upravDoklad(hodnota) {
+    if (typeof hodnota === "string" && jePlatnyDoklad(hodnota)) {
+        return hodnota;
+    }
+    return "jiny-doklad";
+}
+
+// nektere doklady patri jen k prijmu nebo jen k vydaji
+function povinnyTypDokladu(doklad) {
+    if (doklad === "prijemka" || doklad === "faktura-vydana") {
+        return "prijem";
+    }
+    if (doklad === "vydejka" || doklad === "faktura-prijata") {
+        return "vydaj";
+    }
+    return null;
 }
 
 function nazevDokladu(hodnota) {
@@ -91,12 +109,15 @@ function ulozKategorie() {
 
 // prevede castku na kladne cislo, 0 znamena neplatnou hodnotu
 function upravCastku(hodnota) {
-    const text = String(hodnota).replace(",", ".");
-    const castka = parseFloat(text);
-    if (isNaN(castka) || castka === 0) {
+    const text = String(hodnota).trim();
+    if (!obsahujeCislo(text)) {
         return 0;
     }
-    return Math.abs(castka);
+    const castka = Number(text.replace(",", "."));
+    if (!isFinite(castka) || castka <= 0) {
+        return 0;
+    }
+    return castka;
 }
 
 function vykresliKategorie(vybranaKategorie) {
@@ -155,17 +176,26 @@ function nactiData() {
                 transakce = [];
             }
             for (let i = 0; i < transakce.length; i++) {
-                const castka = upravCastku(transakce[i].castka);
+                const polozka = transakce[i];
+                if (polozka === null || typeof polozka !== "object") {
+                    transakce.splice(i, 1);
+                    i--;
+                    continue;
+                }
+                const castka = upravCastku(polozka.castka);
                 if (castka === 0) {
                     transakce.splice(i, 1);
                     i--;
-                } else {
-                    transakce[i].castka = castka;
+                    continue;
                 }
+                polozka.castka = castka;
+                polozka.doklad = upravDoklad(polozka.doklad);
+                polozka.cisloDokladu = typeof polozka.cisloDokladu === "string" ? polozka.cisloDokladu : "";
+                const cisloId = Number(polozka.id);
+                polozka.id = isFinite(cisloId) && cisloId > 0 ? cisloId : Date.now() + i;
             }
         }
     } catch (chyba) {
-        
         transakce = [];
         console.error("Data se nepodařilo načíst.", chyba);
     }
@@ -191,10 +221,19 @@ function najdiTransakci(id) {
     return null;
 }
 
+// vytvori unikatni id, aby se dva zaznamy nesdilely stejne id
+function vytvorNoveId() {
+    let noveId = Date.now();
+    while (najdiTransakci(noveId) !== null) {
+        noveId++;
+    }
+    return noveId;
+}
+
 // vyplni formular hodnotami zaznamu
 function naplFormular(polozka) {
     datumInput.value = polozka.datum;
-    dokladInput.value = polozka.doklad || "jiny-doklad";
+    dokladInput.value = upravDoklad(polozka.doklad);
     cisloDokladuInput.value = polozka.cisloDokladu || "";
     typInput.value = polozka.typ;
     vykresliKategorie(polozka.kategorie);
@@ -204,10 +243,9 @@ function naplFormular(polozka) {
 
 // podle druhu dokladu predvyplni typ pohybu
 function nastavTypPodleDokladu() {
-    if (dokladInput.value === "prijemka" || dokladInput.value === "faktura-vydana") {
-        typInput.value = "prijem";
-    } else if (dokladInput.value === "vydejka" || dokladInput.value === "faktura-prijata") {
-        typInput.value = "vydaj";
+    const povinnyTyp = povinnyTypDokladu(dokladInput.value);
+    if (povinnyTyp !== null) {
+        typInput.value = povinnyTyp;
     }
 }
 
@@ -247,23 +285,35 @@ function smazatTransakci(id) {
         }
     }
 
+    if (upravovaneId === id) {
+        ukonciUpravu();
+    }
+
     ulozData();
     vykresliTabulku();
     zobrazZpravu("Záznam byl smazán.");
 }
 
+// zkontroluje tvar YYYY-MM-DD a jestli to datum skutecne existuje
+function jePlatneDatum(datum) {
+    if (typeof datum !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
+        return false;
+    }
+    const casti = datum.split("-");
+    const rok = Number(casti[0]);
+    const mesic = Number(casti[1]);
+    const den = Number(casti[2]);
+    const test = new Date(rok, mesic - 1, den);
+    return test.getFullYear() === rok && test.getMonth() === mesic - 1 && test.getDate() === den;
+}
+
 // prevede datum z yyyy-mm-dd na d. m. yyyy
 function formatujDatum(datum) {
-    if (!datum || typeof datum !== "string" || datum.length < 10) {
+    if (!jePlatneDatum(datum)) {
         return "–";
     }
-    const rok = parseInt(datum.substring(0, 4), 10);
-    const mesic = parseInt(datum.substring(5, 7), 10);
-    const den = parseInt(datum.substring(8, 10), 10);
-    if (isNaN(rok) || isNaN(mesic) || isNaN(den)) {
-        return "–";
-    }
-    return den + ". " + mesic + ". " + rok;
+    const casti = datum.split("-");
+    return Number(casti[2]) + ". " + Number(casti[1]) + ". " + Number(casti[0]);
 }
 
 // spocita prijmy, vydaje a bilanci
@@ -276,7 +326,7 @@ function aktualizujSouhrn() {
         if (castka > 0) {
             if (transakce[i].typ === "prijem") {
                 prijmy = prijmy + castka;
-            } else {
+            } else if (transakce[i].typ === "vydaj") {
                 vydaje = vydaje + castka;
             }
         }
@@ -301,7 +351,7 @@ function ziskejZobrazeneTransakce() {
         const cisloDokladuText = polozka.cisloDokladu || "";
         const kategorieText = polozka.kategorie || "";
         const popisText = polozka.popis || "";
-        const textZaznamu = (datumText + " " + dokladText + " " + cisloDokladuText + " " + kategorieText + " " + popisText).toLowerCase();
+        const textZaznamu = (datumText + " " + formatujDatum(polozka.datum) + " " + dokladText + " " + cisloDokladuText + " " + kategorieText + " " + popisText).toLowerCase();
         const odpovidaHledani = hledanyText === "" || textZaznamu.indexOf(hledanyText) !== -1;
         const odpovidaTypu = vybranyTyp === "vse" || polozka.typ === vybranyTyp;
 
@@ -402,7 +452,7 @@ function vykresliTabulku() {
 
         const bunkaAkce = radek.insertCell();
         bunkaAkce.className = "akce";
-        const idProHtml = parseInt(polozka.id, 10);
+        const idProHtml = Number(polozka.id);
         bunkaAkce.innerHTML = '<button type="button" id="upravit' + idProHtml + '" class="upravit">Upravit</button>' +
             '<button type="button" id="smazat' + idProHtml + '" class="smazat">Smazat</button>';
         document.getElementById("upravit" + idProHtml).addEventListener("click", function () {
@@ -435,7 +485,7 @@ function exportujCsv() {
         const radek = [
             polozka.id,
             upravTextProCsv(polozka.datum),
-            upravTextProCsv(polozka.doklad || "jiny-doklad"),
+            upravTextProCsv(upravDoklad(polozka.doklad)),
             upravTextProCsv(polozka.cisloDokladu || ""),
             upravTextProCsv(polozka.typ),
             upravTextProCsv(polozka.kategorie),
@@ -480,19 +530,6 @@ function rozdelCsvRadek(radek) {
 
     vysledek.push(aktualni);
     return vysledek;
-}
-
-// zkontroluje tvar YYYY-MM-DD a jestli to datum skutecne existuje
-function jePlatneDatum(datum) {
-    if (typeof datum !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
-        return false;
-    }
-    const casti = datum.split("-");
-    const rok = Number(casti[0]);
-    const mesic = Number(casti[1]);
-    const den = Number(casti[2]);
-    const test = new Date(rok, mesic - 1, den);
-    return test.getFullYear() === rok && test.getMonth() === mesic - 1 && test.getDate() === den;
 }
 
 // nacte csv soubor a prida zaznamy do aplikace
@@ -573,7 +610,12 @@ function importujCsv() {
                 preskoceno++;
                 continue;
             }
-            if (doklad !== "" && !jePlatnyDoklad(doklad)) {
+            if (!jePlatnyDoklad(doklad) || (maDoklad && cisloDokladu === "")) {
+                preskoceno++;
+                continue;
+            }
+            const povinnyTyp = povinnyTypDokladu(doklad);
+            if (povinnyTyp !== null && typ !== povinnyTyp) {
                 preskoceno++;
                 continue;
             }
@@ -581,7 +623,7 @@ function importujCsv() {
             const zaznam = {
                 id: id,
                 datum: datum,
-                doklad: doklad === "" ? "jiny-doklad" : doklad,
+                doklad: doklad,
                 cisloDokladu: cisloDokladu,
                 typ: typ,
                 kategorie: nazevKategorie,
@@ -614,8 +656,13 @@ function importujCsv() {
             pridano++;
         }
 
-        ulozData();
-        vykresliTabulku();
+        if (pridano > 0 || prepsano > 0) {
+            if (upravovaneId !== null) {
+                ukonciUpravu();
+            }
+            ulozData();
+            vykresliTabulku();
+        }
         zobrazZpravu("Import hotový. Přidáno: " + pridano + ", přepsáno: " + prepsano + ", přeskočeno: " + preskoceno + ".", pridano === 0 && prepsano === 0);
         souborImport.value = "";
     };
@@ -648,33 +695,46 @@ function obsahujeCislo(text) {
 
 // zkontroluje, jestli jsou vsechny udaje vyplnene
 function overFormular() {
-    if (datumInput.value === "") {
-        zobrazZpravu("Vyplň datum.", true);
+    if (!jePlatneDatum(datumInput.value)) {
+        zobrazZpravu("Vyplň platné datum.", true);
         return false;
     }
-    if (dokladInput.value === "") {
+    if (!jePlatnyDoklad(dokladInput.value)) {
         zobrazZpravu("Vyber druh dokladu.", true);
         return false;
     }
-    if (cisloDokladuInput.value.trim() === "") {
+    const cisloDokladu = cisloDokladuInput.value.trim();
+    if (cisloDokladu === "") {
         zobrazZpravu("Vyplň číslo dokladu.", true);
         return false;
     }
-    if (typInput.value === "") {
-        zobrazZpravu("Vyber typ.", true);
+    for (let i = 0; i < transakce.length; i++) {
+        const polozka = transakce[i];
+        if (polozka.doklad === dokladInput.value && polozka.cisloDokladu === cisloDokladu && polozka.id !== upravovaneId) {
+            zobrazZpravu("Záznam s tímto číslem dokladu už existuje.", true);
+            return false;
+        }
+    }
+    if (typInput.value !== "prijem" && typInput.value !== "vydaj") {
+        zobrazZpravu("Vyber typ pohybu.", true);
         return false;
     }
-    if (kategorieInput.value === "") {
+    const povinnyTyp = povinnyTypDokladu(dokladInput.value);
+    if (povinnyTyp !== null && typInput.value !== povinnyTyp) {
+        zobrazZpravu("Tento druh dokladu neodpovídá zvolenému typu pohybu.", true);
+        return false;
+    }
+    if (kategorieInput.value.trim() === "") {
         zobrazZpravu("Vyplň kategorii.", true);
         return false;
     }
-    if (popisInput.value === "") {
+    if (popisInput.value.trim() === "") {
         zobrazZpravu("Vyplň popis.", true);
         return false;
     }
 
     const castka = upravCastku(castkaInput.value);
-    if (castkaInput.value === "" || !obsahujeCislo(castkaInput.value) || castka === 0) {
+    if (!obsahujeCislo(castkaInput.value.trim()) || castka === 0) {
         zobrazZpravu("Částka musí být kladné číslo.", true);
         return false;
     }
@@ -684,7 +744,7 @@ function overFormular() {
 
 // prida novy zaznam nebo ulozi upravu
 function odeslatFormular(udalost) {
-    // formular bezne obnovi stranku, tomu zabranime (muhahahaha)
+    // formular by stranku obnovil, to nechceme
     udalost.preventDefault();
 
     if (!overFormular()) {
@@ -697,7 +757,7 @@ function odeslatFormular(udalost) {
         return;
     }
 
-    let idZaznamu = Date.now();
+    let idZaznamu = vytvorNoveId();
     if (upravovaneId !== null) {
         idZaznamu = upravovaneId;
     }
@@ -705,15 +765,20 @@ function odeslatFormular(udalost) {
     const zaznam = {
         id: idZaznamu,
         datum: datumInput.value,
-        doklad: dokladInput.value,
+        doklad: upravDoklad(dokladInput.value),
         cisloDokladu: cisloDokladuInput.value.trim(),
         typ: typInput.value,
         kategorie: kategorieInput.value,
-        popis: popisInput.value,
+        popis: popisInput.value.trim(),
         castka: castka
     };
 
     if (upravovaneId !== null) {
+        if (najdiTransakci(upravovaneId) === null) {
+            ukonciUpravu();
+            zobrazZpravu("Záznam už neexistuje, úprava byla zrušena.", true);
+            return;
+        }
         for (let i = 0; i < transakce.length; i++) {
             if (transakce[i].id === upravovaneId) {
                 transakce[i] = zaznam;

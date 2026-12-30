@@ -1,6 +1,6 @@
 id;datum;doklad;cisloDokladu;typ;kategorie;popis;castka
-1;2026-01-15;interni-doklad;INT-2026-001;prijem;Mzda;Výplata za leden;25000
-2;2026-01-16;jiny-doklad;U-2026-014;vydaj;Jídlo;Nákup potravin;850
-3;2026-01-18;faktura-prijata;FP-2026-008;vydaj;Doprava;Měsíční jízdenka;550
+1;2026-01-15;vypis-z-bankovniho-uctu;VYP-2026-001;prijem;Mzda;Výplata za leden;25000
+2;2026-01-16;vydejka;VD-2026-014;vydaj;Jídlo;Nákup potravin;850
+3;2026-01-18;vydejka;VD-2026-015;vydaj;Doprava;Měsíční jízdenka;550
 4;2026-01-20;faktura-prijata;FP-2026-009;vydaj;Bydlení;Nájem;12000
-5;2026-01-25;vydejka;VD-2026-001;vydaj;Jídlo;Oběd;150
+5;2026-01-25;prijemka;PI-2026-002;prijem;Mzda;Příplatek za přesčas;1500

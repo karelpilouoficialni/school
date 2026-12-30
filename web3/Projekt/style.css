@@ -488,7 +488,8 @@ button.smazat:hover {
 }
 
 .zprava:not(:empty) {
-    margin: 0 0 14px;
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
     padding: 9px 12px;
     color: var(--prijem);
     background: var(--prijem-pozadi);
@@ -728,10 +729,17 @@ td.castka {
         color: var(--ink);
     }
 
+    .hlavicka-info span {
+        color: var(--ink-mute);
+        border-color: var(--rule-silny);
+    }
+
     .logo,
     .tlacitka,
+    .hlavicka-info button,
     .akce,
     .zprava,
+    #denik .mricka,
     #tabulka th:last-child {
         display: none !important;
     }
