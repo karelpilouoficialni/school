@@ -7,6 +7,8 @@ let upravovaneId = null;
 // ziskame formular a vstupni pole
 const formular = document.getElementById("formularTransakce");
 const datumInput = document.getElementById("datum");
+const dokladInput = document.getElementById("doklad");
+const cisloDokladuInput = document.getElementById("cisloDokladu");
 const typInput = document.getElementById("typ");
 const kategorieInput = document.getElementById("kategorie");
 const popisInput = document.getElementById("popis");
@@ -36,7 +38,39 @@ const razeni = document.getElementById("razeni");
 const KLIC = "ucetnictvi_transakce";
 const KLIC_KATEGORIE = "ucetnictvi_kategorie";
 
+// tajny kod pro panic button: ↑ ↑ ↓ ↓ ← → ← →
+const KONAMI_KOD = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight"];
+let historieKlaves = [];
+
 let kategorie = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
+
+// ceske nazvy druhu dokladu (hodnota v selectu -> text pro tabulku)
+const NAZVY_DOKLADU = {
+    "prijemka": "Příjemka",
+    "vydejka": "Výdejka",
+    "faktura-vydana": "Faktura vydaná",
+    "faktura-prijata": "Faktura přijatá",
+    "vypis-z-bankovniho-uctu": "Výpis z bankovního účtu",
+    "jiny-doklad": "Jiný doklad",
+    "interni-doklad": "Interní doklad"
+};
+
+function jePlatnyDoklad(hodnota) {
+    return Object.prototype.hasOwnProperty.call(NAZVY_DOKLADU, hodnota);
+}
+
+function nazevDokladu(hodnota) {
+    if (jePlatnyDoklad(hodnota)) {
+        return NAZVY_DOKLADU[hodnota];
+    }
+    return "Jiný doklad";
+}
+
+// formatovani castky jako ceska mena, napr. 25 000,00 Kč
+const formatCena = new Intl.NumberFormat("cs-CZ", {
+    style: "currency",
+    currency: "CZK"
+});
 
 // ulozi data do localstorage
 function ulozData() {
@@ -131,6 +165,7 @@ function nactiData() {
             }
         }
     } catch (chyba) {
+        
         transakce = [];
         console.error("Data se nepodařilo načíst.", chyba);
     }
@@ -159,10 +194,21 @@ function najdiTransakci(id) {
 // vyplni formular hodnotami zaznamu
 function naplFormular(polozka) {
     datumInput.value = polozka.datum;
+    dokladInput.value = polozka.doklad || "jiny-doklad";
+    cisloDokladuInput.value = polozka.cisloDokladu || "";
     typInput.value = polozka.typ;
     vykresliKategorie(polozka.kategorie);
     popisInput.value = polozka.popis;
     castkaInput.value = polozka.castka;
+}
+
+// podle druhu dokladu predvyplni typ pohybu
+function nastavTypPodleDokladu() {
+    if (dokladInput.value === "prijemka" || dokladInput.value === "faktura-vydana") {
+        typInput.value = "prijem";
+    } else if (dokladInput.value === "vydejka" || dokladInput.value === "faktura-prijata") {
+        typInput.value = "vydaj";
+    }
 }
 
 // prepne formular do rezimu upravy
@@ -183,7 +229,7 @@ function zacniUpravu(id) {
 function ukonciUpravu() {
     upravovaneId = null;
     formular.reset();
-    tlacitkoOdeslat.textContent = "Přidat záznam";
+    tlacitkoOdeslat.textContent = "Zaúčtovat";
     tlacitkoZrusit.hidden = true;
 }
 
@@ -236,9 +282,9 @@ function aktualizujSouhrn() {
         }
     }
 
-    souhrnPrijmy.textContent = prijmy + " Kč";
-    souhrnVydaje.textContent = vydaje + " Kč";
-    souhrnBilance.textContent = (prijmy - vydaje) + " Kč";
+    souhrnPrijmy.textContent = formatCena.format(prijmy);
+    souhrnVydaje.textContent = formatCena.format(vydaje);
+    souhrnBilance.textContent = formatCena.format(prijmy - vydaje);
 }
 
 // vrati transakce po filtrovani a serazeni
@@ -251,9 +297,11 @@ function ziskejZobrazeneTransakce() {
     for (let i = 0; i < transakce.length; i++) {
         const polozka = transakce[i];
         const datumText = polozka.datum || "";
+        const dokladText = polozka.doklad ? nazevDokladu(polozka.doklad) : "";
+        const cisloDokladuText = polozka.cisloDokladu || "";
         const kategorieText = polozka.kategorie || "";
         const popisText = polozka.popis || "";
-        const textZaznamu = (datumText + " " + kategorieText + " " + popisText).toLowerCase();
+        const textZaznamu = (datumText + " " + dokladText + " " + cisloDokladuText + " " + kategorieText + " " + popisText).toLowerCase();
         const odpovidaHledani = hledanyText === "" || textZaznamu.indexOf(hledanyText) !== -1;
         const odpovidaTypu = vybranyTyp === "vse" || polozka.typ === vybranyTyp;
 
@@ -306,9 +354,17 @@ function vykresliTabulku() {
         }
 
         const castka = upravCastku(polozka.castka);
-        let castkaText = "-" + castka + " Kč";
+        let castkaText = "−" + formatCena.format(castka);
         if (polozka.typ === "prijem") {
-            castkaText = "+" + castka + " Kč";
+            castkaText = "+" + formatCena.format(castka);
+        }
+
+        let dokladText = "–";
+        if (polozka.doklad) {
+            dokladText = nazevDokladu(polozka.doklad);
+            if (polozka.cisloDokladu) {
+                dokladText = dokladText + " · " + polozka.cisloDokladu;
+            }
         }
 
         let kategorieText = polozka.kategorie;
@@ -323,6 +379,7 @@ function vykresliTabulku() {
 
         const hodnoty = [
             formatujDatum(polozka.datum),
+            dokladText,
             typText,
             kategorieText,
             popisText,
@@ -333,9 +390,12 @@ function vykresliTabulku() {
             const bunka = radek.insertCell();
             bunka.textContent = hodnoty[j];
             if (j === 1) {
+                bunka.className = "doklad";
+            }
+            if (j === 2) {
                 bunka.className = "typ " + polozka.typ;
             }
-            if (j === 4) {
+            if (j === 5) {
                 bunka.className = "castka " + polozka.typ;
             }
         }
@@ -356,23 +416,33 @@ function vykresliTabulku() {
     aktualizujSouhrn();
 }
 
-// pripravi text pro csv, uvozovky a stredniky osetri zdvojenim uvozovek
-function pripravCsvText(hodnota) {
-    const text = String(hodnota);
-    return '"' + text.replace(/"/g, '""') + '"';
+// upravi text pro csv, kdyz je potreba da ho do uvozovek
+function upravTextProCsv(text) {
+    const hodnota = String(text);
+    if (hodnota.indexOf(";") !== -1 || hodnota.indexOf("\"") !== -1 || hodnota.indexOf("\n") !== -1) {
+        return "\"" + hodnota.replace(/"/g, "\"\"") + "\"";
+    }
+    return hodnota;
 }
 
-// exportuje zaznamy do csv souboru
+// exportuje transakce do csv souboru
 function exportujCsv() {
-    let csv = "id;datum;typ;kategorie;popis;castka\n";
+    // bom na zacatku pomuze excelu spravne otevrit utf-8
+    let csv = "\uFEFFid;datum;doklad;cisloDokladu;typ;kategorie;popis;castka\n";
 
     for (let i = 0; i < transakce.length; i++) {
         const polozka = transakce[i];
-        const radek = polozka.id + ";" + polozka.datum + ";" + polozka.typ + ";" +
-            pripravCsvText(polozka.kategorie) + ";" +
-            pripravCsvText(polozka.popis) + ";" +
-            upravCastku(polozka.castka);
-        csv += radek + "\n";
+        const radek = [
+            polozka.id,
+            upravTextProCsv(polozka.datum),
+            upravTextProCsv(polozka.doklad || "jiny-doklad"),
+            upravTextProCsv(polozka.cisloDokladu || ""),
+            upravTextProCsv(polozka.typ),
+            upravTextProCsv(polozka.kategorie),
+            upravTextProCsv(polozka.popis),
+            upravTextProCsv(polozka.castka)
+        ];
+        csv += radek.join(";") + "\n";
     }
 
     const soubor = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -384,32 +454,32 @@ function exportujCsv() {
     zobrazZpravu("CSV soubor byl exportován.");
 }
 
-// rozdeleni csv radku podle stredniku, umi i text v uvozovkach
+// rozdeli radek csv podle stredniku, umi i uvozovky
 function rozdelCsvRadek(radek) {
-    const hodnoty = [];
+    const vysledek = [];
     let aktualni = "";
     let vUvozovkach = false;
 
     for (let i = 0; i < radek.length; i++) {
-        const znak = radek.substring(i, i + 1);
+        const znak = radek[i];
 
-        if (znak === '"') {
-            if (vUvozovkach && radek.substring(i + 1, i + 2) === '"') {
-                aktualni += '"';
+        if (znak === "\"") {
+            if (vUvozovkach && radek[i + 1] === "\"") {
+                aktualni += "\"";
                 i++;
             } else {
                 vUvozovkach = !vUvozovkach;
             }
         } else if (znak === ";" && !vUvozovkach) {
-            hodnoty.push(aktualni);
+            vysledek.push(aktualni);
             aktualni = "";
         } else {
             aktualni += znak;
         }
     }
 
-    hodnoty.push(aktualni);
-    return hodnoty;
+    vysledek.push(aktualni);
+    return vysledek;
 }
 
 // nacte csv soubor a prida zaznamy do aplikace
@@ -424,25 +494,37 @@ function importujCsv() {
         const text = String(ctecka.result).replace(/^\uFEFF/, "");
         const radky = text.split(/\r?\n/);
 
-        if (radky.length === 0) {
+        if (radky.length === 0 || radky[0].trim() === "") {
             zobrazZpravu("CSV soubor je prázdný.", true);
             souborImport.value = "";
             return;
         }
 
         const hlavicka = rozdelCsvRadek(radky[0].trim());
-        const ocekavana = ["id", "datum", "typ", "kategorie", "popis", "castka"];
+        const ocekavana = ["id", "datum", "doklad", "cisloDokladu", "typ", "kategorie", "popis", "castka"];
+        const ocekavanaStara = ["id", "datum", "typ", "kategorie", "popis", "castka"];
+        let maDoklad = true;
+
         let hlavickaOk = hlavicka.length === ocekavana.length;
         for (let i = 0; i < ocekavana.length && hlavickaOk; i++) {
-            if (hlavicka[i].trim().toLowerCase() !== ocekavana[i]) {
+            if (hlavicka[i] !== ocekavana[i]) {
                 hlavickaOk = false;
             }
         }
 
         if (!hlavickaOk) {
-            zobrazZpravu("CSV má špatnou hlavičku.", true);
-            souborImport.value = "";
-            return;
+            let staraOk = hlavicka.length === ocekavanaStara.length;
+            for (let i = 0; i < ocekavanaStara.length && staraOk; i++) {
+                if (hlavicka[i] !== ocekavanaStara[i]) {
+                    staraOk = false;
+                }
+            }
+            if (!staraOk) {
+                zobrazZpravu("CSV má špatnou hlavičku.", true);
+                souborImport.value = "";
+                return;
+            }
+            maDoklad = false;
         }
 
         let pridano = 0;
@@ -451,25 +533,32 @@ function importujCsv() {
         let prepsatVse = null;
 
         for (let i = 1; i < radky.length; i++) {
-            const radek = radky[i].trim();
-            if (radek === "") {
+            const radekText = radky[i].trim();
+            if (radekText === "") {
                 continue;
             }
 
-            const hodnoty = rozdelCsvRadek(radek);
-            if (hodnoty.length !== 6) {
+            const casti = rozdelCsvRadek(radekText);
+            const ocekavanyPocet = maDoklad ? 8 : 6;
+            if (casti.length !== ocekavanyPocet) {
                 preskoceno++;
                 continue;
             }
 
-            const id = parseInt(hodnoty[0].trim(), 10);
-            const datum = hodnoty[1].trim();
-            const typ = hodnoty[2].trim();
-            const kategorie = hodnoty[3].trim();
-            const popis = hodnoty[4].trim();
-            const castka = upravCastku(hodnoty[5].trim());
+            const id = parseInt(casti[0], 10);
+            const datum = casti[1].trim();
+            const doklad = maDoklad ? casti[2].trim() : "jiny-doklad";
+            const cisloDokladu = maDoklad ? casti[3].trim() : "";
+            const typ = maDoklad ? casti[4].trim() : casti[2].trim();
+            const nazevKategorie = maDoklad ? casti[5].trim() : casti[3].trim();
+            const popis = maDoklad ? casti[6].trim() : casti[4].trim();
+            const castka = upravCastku(maDoklad ? casti[7] : casti[5]);
 
-            if (isNaN(id) || datum.length < 10 || (typ !== "prijem" && typ !== "vydaj") || kategorie === "" || popis === "" || castka === 0) {
+            if (isNaN(id) || datum.length < 10 || (typ !== "prijem" && typ !== "vydaj") || nazevKategorie === "" || popis === "" || castka === 0) {
+                preskoceno++;
+                continue;
+            }
+            if (doklad !== "" && !jePlatnyDoklad(doklad)) {
                 preskoceno++;
                 continue;
             }
@@ -477,15 +566,17 @@ function importujCsv() {
             const zaznam = {
                 id: id,
                 datum: datum,
+                doklad: doklad === "" ? "jiny-doklad" : doklad,
+                cisloDokladu: cisloDokladu,
                 typ: typ,
-                kategorie: kategorie,
+                kategorie: nazevKategorie,
                 popis: popis,
                 castka: castka
             };
 
             let indexExistujiciho = -1;
             for (let j = 0; j < transakce.length; j++) {
-                if (transakce[j].id === id) {
+                if (transakce[j].id === zaznam.id) {
                     indexExistujiciho = j;
                     break;
                 }
@@ -546,6 +637,14 @@ function overFormular() {
         zobrazZpravu("Vyplň datum.", true);
         return false;
     }
+    if (dokladInput.value === "") {
+        zobrazZpravu("Vyber druh dokladu.", true);
+        return false;
+    }
+    if (cisloDokladuInput.value.trim() === "") {
+        zobrazZpravu("Vyplň číslo dokladu.", true);
+        return false;
+    }
     if (typInput.value === "") {
         zobrazZpravu("Vyber typ.", true);
         return false;
@@ -591,6 +690,8 @@ function odeslatFormular(udalost) {
     const zaznam = {
         id: idZaznamu,
         datum: datumInput.value,
+        doklad: dokladInput.value,
+        cisloDokladu: cisloDokladuInput.value.trim(),
         typ: typInput.value,
         kategorie: kategorieInput.value,
         popis: popisInput.value,
@@ -668,11 +769,70 @@ function overVlozenyText(udalost) {
     }
 }
 
+// zjisti, jestli uzivatel pise do formulare; tam sipky neodchytavame
+function jeVstupniPole(prvek) {
+    if (!prvek || !prvek.tagName) {
+        return false;
+    }
+    const nazev = prvek.tagName;
+    return nazev === "INPUT" || nazev === "TEXTAREA" || nazev === "SELECT" || prvek.isContentEditable;
+}
+
+// panic button: po potvrzeni smaze vsechna data z localStorage
+function spustPanicButton() {
+    const potvrzeno = confirm("VAROVÁNÍ: Opravdu chceš smazat všechna lokálně uložená data? Tuto akci nelze vrátit.");
+    if (!potvrzeno) {
+        return;
+    }
+
+    try {
+        localStorage.clear();
+    } catch (chyba) {
+        console.error("Data se nepodařilo smazat.", chyba);
+        zobrazZpravu("Data se nepodařilo smazat.", true);
+        return;
+    }
+
+    transakce = [];
+    kategorie = ["Jídlo", "Doprava", "Mzda", "Bydlení"];
+    upravovaneId = null;
+
+    formular.reset();
+    formularKategorie.reset();
+    tlacitkoOdeslat.textContent = "Zaúčtovat";
+    tlacitkoZrusit.hidden = true;
+    hledatInput.value = "";
+    filtrTyp.value = "vse";
+    razeni.value = "datum-desc";
+
+    vykresliKategorie();
+    vykresliTabulku();
+    zobrazZpravu("Všechna lokálně uložená data byla smazána.");
+}
+
+// hlida stisknuti tajneho kodu
+function sledujPanicButton(udalost) {
+    if (jeVstupniPole(udalost.target)) {
+        return;
+    }
+
+    historieKlaves.push(udalost.key);
+    if (historieKlaves.length > KONAMI_KOD.length) {
+        historieKlaves.shift();
+    }
+
+    if (historieKlaves.join("|") === KONAMI_KOD.join("|")) {
+        historieKlaves = [];
+        spustPanicButton();
+    }
+}
+
 function otevriImport() {
     souborImport.click();
 }
 
 formular.addEventListener("submit", odeslatFormular);
+dokladInput.addEventListener("change", nastavTypPodleDokladu);
 tlacitkoZrusit.addEventListener("click", zrusitUpravu);
 castkaInput.addEventListener("keydown", zakazatNeplatneZnaky);
 castkaInput.addEventListener("paste", overVlozenyText);
@@ -683,6 +843,7 @@ hledatInput.addEventListener("input", vykresliTabulku);
 filtrTyp.addEventListener("change", vykresliTabulku);
 razeni.addEventListener("change", vykresliTabulku);
 formularKategorie.addEventListener("submit", pridejKategorii);
+document.addEventListener("keydown", sledujPanicButton);
 
 nactiKategorie();
 vykresliKategorie();

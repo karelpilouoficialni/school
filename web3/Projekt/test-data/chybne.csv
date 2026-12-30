@@ -1,8 +1,8 @@
-id;datum;typ;kategorie;popis;castka
-5;2026-02-01;prijem;Mzda;"Správný záznam";1000
-6;spatne-datum;prijem;Mzda;"Špatné datum";500
-7;2026-02-01;blabla;Jídlo;"Špatný typ";300
-8;2026-02-01;vydaj;;"Prázdná kategorie";200
-9;2026-02-01;vydaj;Jídlo;"Záporná částka";-100
-10;2026-02-01;vydaj;Jídlo;Chybí sloupec
-1;2026-02-02;prijem;Mzda;"Duplicitní id";999
+id;datum;doklad;cisloDokladu;typ;kategorie;popis;castka
+5;2026-02-01;faktura-prijata;FP-2026-020;prijem;Mzda;Správný záznam;1000
+6;spatne-datum;faktura-prijata;FP-2026-021;prijem;Mzda;Špatné datum;500
+7;2026-02-01;faktura-prijata;FP-2026-022;blabla;Jídlo;Špatný typ;300
+8;2026-02-01;faktura-prijata;FP-2026-023;vydaj;;Prázdná kategorie;200
+9;2026-02-01;faktura-prijata;FP-2026-024;vydaj;Jídlo;Chybějící částka;
+10;2026-02-03;neplatny-doklad;X-1;vydaj;Jídlo;Špatný druh dokladu;100
+1;2026-02-02;faktura-prijata;FP-2026-025;prijem;Mzda;Duplicitní id;999

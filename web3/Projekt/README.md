@@ -9,26 +9,29 @@ Stačí otevřít `index.html` v prohlížeči. Žádný server, knihovny ani ba
 ## Funkce
 
 - přidávání, zobrazení, úprava a mazání transakcí (s potvrzením)
+- druh a číslo dokladu (příjemka, výdejka, faktury, výpis z bankovního účtu, jiný/interní doklad)
 - správa kategorií (druhý formulář)
 - vyhledávání, filtrování a řazení záznamů
 - souhrn: příjmy, výdaje a bilance
+- částky formátované jako česká měna (např. `25 000,00 Kč`)
 - export a import CSV
+- skrytý panic button: po zadání `↑ ↑ ↓ ↓ ← → ← →` a potvrzení varování se smaže `localStorage`
 
 ## Formát CSV
 
-Soubor používá UTF-8, oddělovač `;` a uvozovky kolem textových polí. První řádek je hlavička:
+Soubor je obyčejný text v UTF-8. Oddělovač je středník `;`.
 
-```
-id;datum;typ;kategorie;popis;castka
-```
+První řádek je hlavička:
 
-Příklad řádku:
-
-```
-1;2026-01-15;prijem;Mzda;"Práce, leden";25000
+```csv
+id;datum;doklad;cisloDokladu;typ;kategorie;popis;castka
 ```
 
-Při importu se kontroluje hlavička, datové typy, duplicity a vadné řádky. Přepsání existujících záznamů se vždy nechá potvrdit uživatelem.
+Další řádky jsou jednotlivé záznamy. Když text obsahuje středník nebo uvozovku, je v uvozovkách.
+
+Import kontroluje hlavičku, počet sloupců, datové typy, duplicity a vadné záznamy. Přepsání existujících záznamů se vždy nechá potvrdit uživatelem.
+
+Starší CSV bez sloupců `doklad` a `cisloDokladu` se také naimportuje. Chybějící doklad se doplní jako `jiny-doklad` a číslo dokladu zůstane prázdné.
 
 ## Využití AI
 

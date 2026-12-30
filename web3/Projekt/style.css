@@ -129,6 +129,7 @@ body {
 .hlavicka-info {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
 }
 
@@ -566,6 +567,11 @@ tbody tr:hover {
 }
 
 /* Druh pohybu jako malý „razítkový“ štítek */
+td.doklad {
+    color: var(--ink-mute);
+    font-size: 0.8rem;
+}
+
 .typ {
     display: inline-flex;
     align-items: center;
@@ -677,10 +683,11 @@ td.castka {
     }
 
     #tabulka td:nth-child(1)::before { content: "Datum"; }
-    #tabulka td:nth-child(2)::before { content: "Pohyb"; }
-    #tabulka td:nth-child(3)::before { content: "Účet"; }
-    #tabulka td:nth-child(4)::before { content: "Popis dokladu"; }
-    #tabulka td:nth-child(5)::before { content: "Částka"; }
+    #tabulka td:nth-child(2)::before { content: "Doklad"; }
+    #tabulka td:nth-child(3)::before { content: "Pohyb"; }
+    #tabulka td:nth-child(4)::before { content: "Účet"; }
+    #tabulka td:nth-child(5)::before { content: "Popis dokladu"; }
+    #tabulka td:nth-child(6)::before { content: "Částka"; }
 
     #tabulka td.castka {
         text-align: left;
@@ -724,7 +731,8 @@ td.castka {
     .logo,
     .tlacitka,
     .akce,
-    .zprava {
+    .zprava,
+    #tabulka th:last-child {
         display: none !important;
     }
 
