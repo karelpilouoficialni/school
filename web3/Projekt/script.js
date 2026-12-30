@@ -482,6 +482,19 @@ function rozdelCsvRadek(radek) {
     return vysledek;
 }
 
+// zkontroluje tvar YYYY-MM-DD a jestli to datum skutecne existuje
+function jePlatneDatum(datum) {
+    if (typeof datum !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
+        return false;
+    }
+    const casti = datum.split("-");
+    const rok = Number(casti[0]);
+    const mesic = Number(casti[1]);
+    const den = Number(casti[2]);
+    const test = new Date(rok, mesic - 1, den);
+    return test.getFullYear() === rok && test.getMonth() === mesic - 1 && test.getDate() === den;
+}
+
 // nacte csv soubor a prida zaznamy do aplikace
 function importujCsv() {
     const soubor = souborImport.files[0];
@@ -545,16 +558,18 @@ function importujCsv() {
                 continue;
             }
 
-            const id = parseInt(casti[0], 10);
+            const idText = casti[0].trim();
+            const id = /^\d+$/.test(idText) ? Number(idText) : NaN;
             const datum = casti[1].trim();
             const doklad = maDoklad ? casti[2].trim() : "jiny-doklad";
             const cisloDokladu = maDoklad ? casti[3].trim() : "";
             const typ = maDoklad ? casti[4].trim() : casti[2].trim();
             const nazevKategorie = maDoklad ? casti[5].trim() : casti[3].trim();
             const popis = maDoklad ? casti[6].trim() : casti[4].trim();
-            const castka = upravCastku(maDoklad ? casti[7] : casti[5]);
+            const castkaText = (maDoklad ? casti[7] : casti[5]).trim();
+            const castka = upravCastku(castkaText);
 
-            if (isNaN(id) || datum.length < 10 || (typ !== "prijem" && typ !== "vydaj") || nazevKategorie === "" || popis === "" || castka === 0) {
+            if (isNaN(id) || !jePlatneDatum(datum) || (typ !== "prijem" && typ !== "vydaj") || nazevKategorie === "" || popis === "" || !obsahujeCislo(castkaText) || castka === 0) {
                 preskoceno++;
                 continue;
             }
